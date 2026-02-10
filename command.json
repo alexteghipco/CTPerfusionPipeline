@@ -1,0 +1,119 @@
+{
+  "name": "ct-perfusion",
+  "label": "CT Perfusion Pipeline",
+  "description": "CT perfusion preprocessing: RGB-to-scalar conversion, brain extraction, coregistration, normalization, and atlas-based ROI extraction.",
+  "version": "0.1.0",
+  "schema-version": "1.0",
+  "image": "ct-perfusion:0.1.0",
+  "type": "docker",
+  "command-line": "ct-perfusion #STRUCTURAL# #RGB_CBF# #RGB_CBV# #RGB_MTT# --mode #MODE# --bet-f #BET_F# --smooth-ref #SMOOTH_REF# --smooth-src #SMOOTH_SRC#",
+  "mounts": [
+    {
+      "name": "input",
+      "writable": false,
+      "path": "/input"
+    },
+    {
+      "name": "output",
+      "writable": true,
+      "path": "/output"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "STRUCTURAL",
+      "description": "Structural CT scan (4-D CTA or mean image)",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "RGB_CBF",
+      "description": "RGB CBF perfusion map (NIfTI)",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "RGB_CBV",
+      "description": "RGB CBV perfusion map (NIfTI)",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "RGB_MTT",
+      "description": "RGB MTT perfusion map (NIfTI)",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MODE",
+      "description": "Pipeline mode: full, prebet, betted, or normalize",
+      "type": "string",
+      "required": false,
+      "default-value": "full"
+    },
+    {
+      "name": "BET_F",
+      "description": "BET fractional intensity threshold (0-1)",
+      "type": "string",
+      "required": false,
+      "default-value": "0.1"
+    },
+    {
+      "name": "SMOOTH_REF",
+      "description": "Smoothing (mm) for reference image during normalization",
+      "type": "string",
+      "required": false,
+      "default-value": "4.0"
+    },
+    {
+      "name": "SMOOTH_SRC",
+      "description": "Smoothing (mm) for source image during normalization",
+      "type": "string",
+      "required": false,
+      "default-value": "8.0"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "output",
+      "description": "Processed perfusion maps and ROI statistics",
+      "mount": "output",
+      "required": true
+    }
+  ],
+  "xnat": [
+    {
+      "name": "ct-perfusion-from-session",
+      "label": "Run CT Perfusion Pipeline",
+      "description": "Run the CT perfusion pipeline on a session's scans",
+      "contexts": ["xnat:imageSessionData"],
+      "external-inputs": [
+        {
+          "name": "session",
+          "description": "Input session",
+          "type": "Session",
+          "required": true
+        }
+      ],
+      "derived-inputs": [
+        {
+          "name": "structural-scan",
+          "description": "Structural CT scan resource",
+          "type": "Resource",
+          "derived-from-wrapper-input": "session",
+          "provides-files-for-command-mount": "input",
+          "matcher": "@.label =~ /.*CTA.*/ || @.label =~ /.*Head.*/"
+        }
+      ],
+      "output-handlers": [
+        {
+          "name": "output-resource",
+          "accepts-command-output": "output",
+          "as-a-child-of": "session",
+          "type": "Resource",
+          "label": "CT_PERFUSION"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "ct-perfusion"
+version = "0.1.0"
+description = "CT perfusion preprocessing pipeline — RGB-to-scalar conversion, brain extraction, registration, and atlas-based ROI extraction."
+readme = "README.md"
+license = {text = "BSD-2-Clause"}
+requires-python = ">=3.10"
+dependencies = [
+    "nibabel>=5.0",
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "antspyx>=0.4",
+]
+
+[project.scripts]
+ct-perfusion = "ct_perfusion.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ct_perfusion*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.nii", "*.nii.gz", "*.mat", "*.txt"]
